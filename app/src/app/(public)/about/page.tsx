@@ -1,6 +1,7 @@
 import { ProsePage } from "@/components/Prose";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "About" };
+export const metadata = pageMeta("/about", "About Finally Free Fellowship", "Finally Free Fellowship is a Christ-centered, peer-led fellowship of men recovering from sexual and porn addiction, meeting online every day.");
 
 export default function About() {
   return (

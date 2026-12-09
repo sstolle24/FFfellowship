@@ -3,8 +3,9 @@ import { ProsePage } from "@/components/Prose";
 import { Card } from "@/components/ui";
 import { KeyMeaning } from "@/components/KeyMeaning";
 import { KEY_INFO, PROGRAM_PROMISE, type KeyInfo } from "@/lib/keys";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "How the Program Works" };
+export const metadata = pageMeta("/how-it-works", "How the Program Works", "The 3 Keys to Freedom: a clear Christian path out of sexual and porn addiction with an accountability partner, a sponsor and daily meetings. Works alongside SA and Conquerors.");
 
 const STEPS: [string, string, KeyInfo | null][] = [
   ["Module 0 — Welcome", "Sign up, get approved by a leader, and commit to the program. You can start attending meetings right away.", null],

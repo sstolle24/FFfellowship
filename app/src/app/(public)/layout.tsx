@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Scripture } from "@/components/Scripture";
 import { Logo } from "@/components/ui";
 import { getMe } from "@/lib/auth";
+import { env } from "@/lib/env";
+import { JsonLd } from "@/components/JsonLd";
 
 const NAV = [
   ["/about", "About"],
@@ -18,6 +20,15 @@ export default async function PublicLayout({ children }: { children: React.React
   const me = await getMe();
   return (
     <div className="flex min-h-screen flex-col">
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: "Finally Free Fellowship",
+        url: env.siteUrl,
+        logo: `${env.siteUrl}/brand/ff-logo@2x.png`,
+        description: "A Christ-centered, peer-led fellowship of men finding freedom from sexual and porn addiction, with free online meetings every day.",
+        ...(env.contactEmail ? { email: env.contactEmail } : {}),
+      }} />
       <header className="sticky top-0 z-20 border-b border-line/60 bg-navy/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
           <Link href="/" className="flex items-center gap-3">

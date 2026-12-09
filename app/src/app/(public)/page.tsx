@@ -6,6 +6,11 @@ import { getHoliday } from "@/lib/holiday-server";
 import { eventImageLinks, eventVideoLinks } from "@/lib/event-video";
 import type { CommunityEvent } from "@/lib/community";
 import { HolidayBanner } from "@/components/HolidayBanner";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta("/", "Finally Free Fellowship — Christian Recovery from Sexual and Porn Addiction",
+  "A Christ-centered, peer-led fellowship of men finding freedom from sexual and porn addiction. Free online meetings every day and a clear path to lasting freedom.",
+  { absoluteTitle: true });
 
 export default async function Home() {
   // Holiday season banner (0030); the featured item is always a public one.

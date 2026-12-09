@@ -4,8 +4,9 @@ import type { CommunityEvent } from "@/lib/community";
 import { SectionTitle } from "@/components/ui";
 import { EventList } from "@/components/EventList";
 import { eventImageLinks, eventVideoLinks } from "@/lib/event-video";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "What's Happening" };
+export const metadata = pageMeta("/whats-happening", "What's Happening", "Events, prayer and service across Finally Free Fellowship, a Christian recovery fellowship for men. Newcomers welcome.");
 
 export default async function WhatsHappening() {
   // Public items only (members-only ones are filtered by RLS for visitors).

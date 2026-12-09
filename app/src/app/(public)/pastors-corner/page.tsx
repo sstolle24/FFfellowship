@@ -1,7 +1,8 @@
 import { ProsePage } from "@/components/Prose";
 import { Scripture } from "@/components/Scripture";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Pastor's Corner" };
+export const metadata = pageMeta("/pastors-corner", "Pastor's Corner", "A word of encouragement from Scripture for men walking out of sexual addiction with Finally Free Fellowship.");
 
 // TODO(Steven): replace with the pastor's current message.
 export default function PastorsCorner() {

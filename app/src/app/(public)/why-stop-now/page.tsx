@@ -3,11 +3,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Card, LinkButton, SectionTitle } from "@/components/ui";
 import { Scripture } from "@/components/Scripture";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Why You Must Stop Now",
-  description: "Count the cost of sex and porn addiction — and the way out. Finally Free Fellowship.",
-};
+export const metadata = pageMeta("/why-stop-now", "Why You Must Stop Now", "Count the cost of sex and porn addiction — to your marriage, family, work and faith — and find the way out with Finally Free Fellowship.");
 
 // DRAFT (Nov 2026) — Steven to revise. Each card can take a photo later: add `photo: "/why/....jpg"`
 // (licensed stock or illustration only; never real people's children or real court papers).

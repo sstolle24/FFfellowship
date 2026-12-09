@@ -2,8 +2,9 @@ import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import { MeetingSchedule } from "@/components/MeetingSchedule";
 import { Notice, SectionTitle } from "@/components/ui";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Meetings" };
+export const metadata = pageMeta("/meetings", "Online Meetings Every Day", "Free online meetings every day of the week for men struggling with porn and sexual addiction. Christ-centered, peer-led, and newcomers are welcome.");
 
 export default async function Meetings() {
   const supabase = await supabaseServer();

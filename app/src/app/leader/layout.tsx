@@ -4,6 +4,9 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { Logo } from "@/components/ui";
 import { NavLinks } from "@/components/NavLinks";
 
+// Signed-in areas: never in search results (robots.txt also keeps crawlers out).
+export const metadata = { robots: { index: false, follow: false } };
+
 export default async function LeaderLayout({ children }: { children: React.ReactNode }) {
   const me = await requireLeader();
   const db = await supabaseServer();

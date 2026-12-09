@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Card, Notice, SectionTitle } from "@/components/ui";
 import { LoginForms } from "./LoginForms";
 
-export const metadata = { title: "Log in" };
+export const metadata = { title: "Log in", robots: { index: false, follow: true } };
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; link?: string }> }) {
   const { next, link } = await searchParams;

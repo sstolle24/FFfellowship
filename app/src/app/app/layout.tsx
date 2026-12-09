@@ -8,6 +8,9 @@ import { LockedScreen } from "@/components/LockedScreen";
 import { env } from "@/lib/env";
 import { logOut } from "../(public)/auth-actions";
 
+// Signed-in areas: never in search results (robots.txt also keeps crawlers out).
+export const metadata = { robots: { index: false, follow: false } };
+
 export default async function MemberLayout({ children }: { children: React.ReactNode }) {
   const me = await requireUser();
   const supabase = await supabaseServer();

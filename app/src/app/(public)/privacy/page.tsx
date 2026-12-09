@@ -1,6 +1,7 @@
 import { ProsePage } from "@/components/Prose";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Privacy" };
+export const metadata = pageMeta("/privacy", "Privacy", "How Finally Free Fellowship protects your privacy: what is public, what only you and your accountability partner see, and how your data is kept.");
 
 export default function Privacy() {
   return (

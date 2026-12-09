@@ -2,8 +2,9 @@ import Link from "next/link";
 import { ProsePage } from "@/components/Prose";
 import { Card } from "@/components/ui";
 import { env } from "@/lib/env";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Get Help Now" };
+export const metadata = pageMeta("/get-help", "Get Help Now", "Struggling right now with porn or sexual addiction, or in crisis? Get immediate help, crisis lines and a meeting today from Finally Free Fellowship.");
 
 export default function GetHelp() {
   return (

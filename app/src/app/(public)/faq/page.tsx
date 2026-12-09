@@ -1,6 +1,8 @@
 import { ProsePage } from "@/components/Prose";
+import { JsonLd } from "@/components/JsonLd";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "FAQ" };
+export const metadata = pageMeta("/faq", "Frequently Asked Questions", "Who Finally Free is for, what it costs (nothing), confidentiality, faith, accountability partners, and what to do after a relapse.");
 
 const FAQ: [string, string][] = [
   ["Who is this for?", "Men who want freedom from sexual addiction and are willing to follow a Christ-centered, peer-led program."],
@@ -15,6 +17,11 @@ const FAQ: [string, string][] = [
 export default function Faq() {
   return (
     <ProsePage title="Frequently Asked Questions">
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+      }} />
       {FAQ.map(([q, a]) => (
         <div key={q}>
           <h2 className="!mt-4 text-lg">{q}</h2>

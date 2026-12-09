@@ -1,7 +1,8 @@
 import { ProsePage } from "@/components/Prose";
 import { env } from "@/lib/env";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Give" };
+export const metadata = pageMeta("/give", "Give", "Help keep Finally Free meetings free for the next man. Gifts cover meeting software, accountability software and books for men in recovery.");
 
 // TODO(Steven): add the fellowship's giving link (no personal payment handles on public pages).
 export default function Give() {
