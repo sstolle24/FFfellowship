@@ -16,14 +16,28 @@ const paint = (earned: boolean, g: string) => earned
   : { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeDasharray: "4 3" };
 const ink = (earned: boolean) => (earned ? "#5b3d06" : "currentColor");
 
+/** Key colors from the 3 Keys poster (same as My Program): Key 1 green, Key 2 blue, Key 3 gold. */
+const KEY_PAINT: Record<string, { stops: [string, string, string]; edge: string; face: string; ink: string }> = {
+  "1": { stops: ["#a6e8b8", "#2e9d4f", "#1d6b37"], edge: "#165c2d", face: "#eaf8ee", ink: "#0f4020" },
+  "2": { stops: ["#a9cbf5", "#1f6fd1", "#164f96"], edge: "#123f7a", face: "#e8f1fc", ink: "#0d2f5c" },
+  "3": { stops: ["#fbe7a1", "#e2b443", "#a8761c"], edge: "#8a5f12", face: "#fff6d6", ink: "#5b3d06" },
+};
+
 function Key({ n, earned }: { n: string; earned: boolean }) {
-  const g = "badge-gold-key", p = paint(earned, g);
+  const c = KEY_PAINT[n] ?? KEY_PAINT["3"], g = `badge-key-${n}`;
+  const p = earned
+    ? { fill: `url(#${g})`, stroke: c.edge, strokeWidth: 2 }
+    : { fill: "none", stroke: c.stops[1], strokeOpacity: 0.55, strokeWidth: 2, strokeDasharray: "4 3" };
   return (
     <svg viewBox="0 0 64 100" className="h-20 w-auto sm:h-28" aria-hidden="true">
-      <Gold id={g} />
+      <defs>
+        <linearGradient id={g} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={c.stops[0]} /><stop offset="0.45" stopColor={c.stops[1]} /><stop offset="1" stopColor={c.stops[2]} />
+        </linearGradient>
+      </defs>
       <circle cx="32" cy="28" r="24" {...p} />
-      <circle cx="32" cy="28" r="17" fill={earned ? "#fff6d6" : "none"} stroke={earned ? "#8a5f12" : "currentColor"} strokeWidth="1.5" opacity={earned ? 0.9 : 0.6} />
-      <text x="32" y="37" textAnchor="middle" fontSize="26" fontWeight="800" fontFamily="Georgia, serif" fill={ink(earned)}>{n}</text>
+      <circle cx="32" cy="28" r="17" fill={earned ? c.face : "none"} stroke={earned ? c.edge : c.stops[1]} strokeWidth="1.5" opacity={earned ? 0.9 : 0.45} />
+      <text x="32" y="37" textAnchor="middle" fontSize="26" fontWeight="800" fontFamily="Georgia, serif" fill={earned ? c.ink : "currentColor"}>{n}</text>
       <rect x="28" y="52" width="8" height="44" rx="1" {...p} />
       <rect x="36" y="76" width="11" height="7" rx="1" {...p} />
       <rect x="36" y="87" width="8" height="7" rx="1" {...p} />
