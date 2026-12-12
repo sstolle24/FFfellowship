@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Scripture } from "@/components/Scripture";
 import type { Program } from "@/lib/program";
-import { dueDate, KEY3_OPENS_AT } from "@/lib/program";
+import { dueDate, key2FollowUps, KEY3_OPENS_AT } from "@/lib/program";
 import type { Profile } from "@/lib/types";
 import { StepRow } from "@/components/StepParts";
 import { Badge, Card, Notice } from "@/components/ui";
@@ -24,6 +24,7 @@ export function ProgramView({ man, program, names, self, key2Closing }: {
   man: Profile; program: Program; names: Record<string, string>; self: boolean; key2Closing?: string;
 }) {
   const href = (id?: string) => (id ? `/app/step/${id}` : undefined);
+  const followUps = key2FollowUps(program);
   return (
     <div className="space-y-8">
       {program.modules.map((m) => {
@@ -35,7 +36,8 @@ export function ProgramView({ man, program, names, self, key2Closing }: {
             <div className={`mb-3 flex flex-wrap items-center gap-3 ${color ? "-ml-4 rounded-r-lg py-2 pl-4 pr-3" : ""}`}
               style={color ? { background: color.tint } : undefined}>
               <h2 className={`text-xl ${color ? "" : "text-gold"}`} style={color ? { color: color.title } : undefined}>{m.title}</h2>
-              {m.done ? <Badge tone="ok">Complete</Badge> : m.unlocked ? <Badge tone="gold">Open</Badge> : <Badge>Locked</Badge>}
+              {k2done && followUps.length ? <Badge tone="gold">Certified · {followUps.length} follow-up{followUps.length === 1 ? "" : "s"} left</Badge>
+                : m.done ? <Badge tone="ok">Complete</Badge> : m.unlocked ? <Badge tone="gold">Open</Badge> : <Badge>Locked</Badge>}
             </div>
             {keyInfoFor(m.key) && <KeyMeaning info={keyInfoFor(m.key)!} />}
             {!m.unlocked ? (
@@ -118,12 +120,36 @@ export function ProgramView({ man, program, names, self, key2Closing }: {
                   </div>
                 )}
 
-                <div className="space-y-2">
-                  {m.steps.map((s) => (
-                    <StepRow key={s.id} step={s} names={names} href={s.lockNote ? undefined : href(s.progress?.id)}
-                      due={dueDate(man.program_start_date, s.due_day)} lockedNote={s.lockNote ?? undefined} />
-                  ))}
-                </div>
+                {k2done && followUps.length > 0 ? (
+                  <>
+                    {/* Key 2 follow-ups: certified at 17, the rest still to sign off. Reminders only. */}
+                    <div className="space-y-2 rounded-xl border border-amber-500/70 bg-amber-50/60 p-3">
+                      <h3 className="font-semibold text-amber-950">Follow-ups ({followUps.length})</h3>
+                      <p className="text-sm text-amber-950">
+                        Key 2 is certified. {self ? "Finish these when you can" : "He still has these to finish"} — they&apos;re the foundation
+                        of {self ? "your" : "his"} program. {self ? "You'll" : "He'll"} get a weekly reminder until they&apos;re signed off.
+                      </p>
+                      {followUps.map((s) => (
+                        <StepRow key={s.id} step={s} names={names} href={s.lockNote ? undefined : href(s.progress?.id)}
+                          due={dueDate(man.program_start_date, s.due_day)} lockedNote={s.lockNote ?? undefined} />
+                      ))}
+                    </div>
+                    <h3 className="pt-2 text-sm uppercase tracking-widest text-muted">Signed off</h3>
+                    <div className="space-y-2">
+                      {m.steps.filter((s) => !followUps.includes(s)).map((s) => (
+                        <StepRow key={s.id} step={s} names={names} href={s.lockNote ? undefined : href(s.progress?.id)}
+                          due={dueDate(man.program_start_date, s.due_day)} lockedNote={s.lockNote ?? undefined} />
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-2">
+                    {m.steps.map((s) => (
+                      <StepRow key={s.id} step={s} names={names} href={s.lockNote ? undefined : href(s.progress?.id)}
+                        due={dueDate(man.program_start_date, s.due_day)} lockedNote={s.lockNote ?? undefined} />
+                    ))}
+                  </div>
+                )}
 
                 {m.key === "key_2" && (
                   <div className="flex flex-wrap items-center gap-3 text-sm">

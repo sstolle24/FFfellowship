@@ -191,9 +191,13 @@ export const TEMPLATES = {
     body: (v) => `${v.first}, this week:\n\nDay count: ${v.days}\nMeetings logged: ${v.meetings}\n90 in 90: ${v.ninety}/90\nFishing: ${v.fishing}/3\nNext step: ${v.next}\n\n${app("/app")}`,
     pref: "weekly_summary",
   },
+  key2_followups: {
+    subject: (v) => `Your Key 2 follow-ups: ${v.items}`,
+    body: (v) => `${v.first}, Key 2 is certified, and ${v.count === 1 ? "1 item still needs" : `${v.count} items still need`} signing off: ${v.items}.\n\nNothing is waiting on them, but they're the foundation of your program. Work them with your AP this week.\n\n${app("/app/program#key_2")}`,
+  },
   weekly_leader_digest: {
     subject: () => "Leader digest",
-    body: (v) => `Pending sign-ups: ${v.pending}\nWaiting for leader review: ${v.review}\nOpen match requests: ${v.matches}\nInactive 7+ days: ${v.inactive}\nPanic alerts this week: ${v.panic}\n\n${app("/leader")}`,
+    body: (v) => `Pending sign-ups: ${v.pending}\nWaiting for leader review: ${v.review}\nOpen match requests: ${v.matches}\nInactive 7+ days: ${v.inactive}\nPanic alerts this week: ${v.panic}\nMen with Key 2 follow-ups open: ${v.followups}${v.followup_list ? `\n${v.followup_list}` : ""}\n\n${app("/leader")}`,
     pref: "weekly_digest",
   },
 } satisfies Record<string, Tpl>;

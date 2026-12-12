@@ -1,12 +1,14 @@
 /** Badge shelf: the 3 Keys, Certified, Ministry, and time-clean coins (pure; no server code). */
 import { addDays, daysBetween } from "./time";
 
-export type ProgramBadge = { id: "key1" | "key2" | "key3" | "certified" | "ministry"; label: string; earned: boolean; hint: string };
+export type ProgramBadge = { id: "key1" | "key2" | "key3" | "certified" | "ministry"; label: string; earned: boolean; hint: string; note?: string };
 export type TimeCoin = { id: string; label: string; short: string; on: string; earned: boolean; color: TagColor };
 
 type Progress = {
   key1Done: boolean; key2Done: boolean; key3Done: boolean;
   milestones: { type: string }[];
+  /** Key 2 items still to sign off after certification (follow-ups). */
+  key2Left?: number;
 };
 
 export function programBadges(p: Progress): ProgramBadge[] {
@@ -14,7 +16,8 @@ export function programBadges(p: Progress): ProgramBadge[] {
   const key3 = p.key3Done || has("keys_complete");
   return [
     { id: "key1", label: "Key 1", earned: p.key1Done, hint: "The 3 videos and the Fishing worksheet" },
-    { id: "key2", label: "Key 2", earned: p.key2Done || has("detox21_certified"), hint: "The 21 — Detox-21 certified" },
+    { id: "key2", label: "Key 2", earned: p.key2Done || has("detox21_certified"), hint: "The 21 — Detox-21 certified",
+      note: p.key2Left ? `${p.key2Left} follow-up${p.key2Left === 1 ? "" : "s"} left` : undefined },
     { id: "key3", label: "Key 3", earned: key3, hint: "Bill's story, both parts" },
     { id: "certified", label: "Certified", earned: has("fellowship_certified"), hint: "Fellowship certified" },
     { id: "ministry", label: "Ministry", earned: has("ministry_eligible"), hint: "Sponsored a man to certification" },

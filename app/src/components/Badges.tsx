@@ -84,6 +84,7 @@ export function ProgramBadges({ badges }: { badges: ProgramBadge[] }) {
           {ART[b.id](b.earned)}
           <span className={`mt-1 text-sm font-semibold ${b.earned ? "text-ink" : "text-muted"}`}>{b.label}</span>
           <span className="text-xs text-muted">{b.earned ? "Earned" : "Not yet"}</span>
+          {b.earned && b.note && <span className="mt-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-950">{b.note}</span>}
           <span className="sr-only">{b.hint}</span>
         </li>
       ))}

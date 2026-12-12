@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BadgeShelf } from "@/components/BadgeShelf";
 import { requireUser } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
-import { loadProgram, nextStep } from "@/lib/program";
+import { key2FollowUps, loadProgram, nextStep } from "@/lib/program";
 import { dayCount, daysBetween, meetingSlot, todayIn, weekStart } from "@/lib/time";
 import { Card, LinkButton, Notice, Stat, SectionTitle, Badge } from "@/components/ui";
 import { PanicButton } from "@/components/PanicButton";
@@ -57,6 +57,7 @@ export default async function Dashboard() {
     .eq("man_id", me.id).in("status", ["approved", "pending"]).maybeSingle();
 
   const days = dayCount(me.sobriety_start_date, tz);
+  const followUps = key2FollowUps(program);
   const ninety = ninetyCount(logs.data ?? [], ninetyStart(me));
   const next = nextStep(program);
   const signal = env.signalGroupUrl();
@@ -72,6 +73,13 @@ export default async function Dashboard() {
         <Stat label="Fishing" value={`${fishing.data?.length ?? 0}/3`} hint={<Link className="underline" href="/app/fishing">This week</Link>} />
         <PanicButton signalUrl={signal} />
       </div>
+
+      {followUps.length > 0 && (
+        <Notice>
+          <strong>Key 2 follow-ups:</strong> {followUps.map((s) => `#${s.item_number}`).join(", ")} still need signing off.
+          Finish them when you can — they&apos;re your foundation. <Link href="/app/program#key_2" className="underline">See them</Link>
+        </Notice>
+      )}
 
       <BadgeShelf program={program} stage={me.stage} sobrietyStart={me.sobriety_start_date} timezone={tz} self />
 

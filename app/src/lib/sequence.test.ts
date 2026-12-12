@@ -190,3 +190,40 @@ describe("Key 3 opens at 17 of the 21 signed off (mirror of app.key3_open, 0032)
     expect((await k3(mix(16, "self_initialed"), "key_3")).byKey.key_3_part_1.unlocked).toBe(true);
   });
 });
+
+describe("Key 2 follow-ups (certified at 17, the rest still open)", () => {
+  const load = (k2: string[], certified: boolean) => {
+    const steps = [step("key_1", 1, { gate_type: "self" }), ...k2.map((_, i) => step("key_2", i + 1))];
+    return loadProgram(fakeDb({
+      program_modules: [mod("key_1", 1), mod("key_2", 2)],
+      program_steps: steps,
+      step_progress: [prog("key_1-1", "self_initialed"), ...k2.map((st, i) => prog(`key_2-${i + 1}`, st))],
+      milestones: certified ? [{ type: "detox21_certified" }] : [],
+      profiles: [{ stage: "key_3" }],
+    }), "m");
+  };
+  const k2 = Array.from({ length: 21 }, (_, i) => ([9, 17, 20, 21].includes(i + 1) ? (i + 1 === 9 ? "self_initialed" : "open") : "leader_initialed"));
+
+  it("lists the items not signed off once Key 2 is certified, and none before", async () => {
+    const { key2FollowUps } = await import("./program");
+    expect(key2FollowUps(await load(k2, true)).map((s) => s.item_number)).toEqual([9, 17, 20, 21]);
+    expect(key2FollowUps(await load(k2, false))).toEqual([]);
+    expect(key2FollowUps(await load(Array(21).fill("leader_initialed"), true))).toEqual([]);
+  });
+
+  it("weekly jobs use the same rule from plain rows", async () => {
+    const { followUpNumbers } = await import("./program");
+    expect(followUpNumbers([
+      { item_number: 21, status: "ap_initialed", gate_type: "triple" },
+      { item_number: 3, status: "leader_initialed", gate_type: "triple" },
+      { item_number: 10, status: null, gate_type: "triple" },
+    ])).toEqual([10, 21]);
+  });
+
+  it("the Key 2 badge says how many are left", async () => {
+    const { programBadges } = await import("./badges");
+    const b = programBadges({ key1Done: true, key2Done: true, key3Done: false, milestones: [], key2Left: 4 });
+    expect(b.find((x) => x.id === "key2")).toMatchObject({ earned: true, note: "4 follow-ups left" });
+    expect(programBadges({ key1Done: true, key2Done: true, key3Done: false, milestones: [] }).find((x) => x.id === "key2")!.note).toBeUndefined();
+  });
+});

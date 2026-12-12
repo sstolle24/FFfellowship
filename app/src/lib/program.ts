@@ -167,6 +167,20 @@ export async function loadProgram(db: SupabaseClient, manId: string, opts: { lin
 
 export type Program = Awaited<ReturnType<typeof loadProgram>>;
 
+/**
+ * Key 2 follow-ups: Key 2 is certified (17 of the 21) but some items aren't
+ * signed off yet. Reminders only — nothing waits on them.
+ */
+export function key2FollowUps(p: Program): StepView[] {
+  const k2 = p.byKey.key_2;
+  return k2?.done ? k2.steps.filter((s) => !stepDone(s.progress?.status, s.gate_type)) : [];
+}
+
+/** The same, from plain rows (weekly jobs): item numbers not yet signed off. */
+export function followUpNumbers(rows: { item_number: number | null; status: StepStatus | null; gate_type: Gate }[]): number[] {
+  return rows.filter((r) => !stepDone(r.status ?? undefined, r.gate_type)).map((r) => r.item_number ?? 0).sort((a, b) => a - b);
+}
+
 /** The single most useful next thing for the man to do. */
 export function nextStep(p: Program): { label: string; href: string } {
   for (const m of p.modules) {

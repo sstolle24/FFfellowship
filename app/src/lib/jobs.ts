@@ -4,6 +4,8 @@ import { sendTemplate } from "@/lib/email";
 import { purgeDeletedAccount } from "@/lib/purge";
 import { ninetyCount, ninetyReminderDue, ninetyStart } from "@/lib/ninety";
 import { daysBetween, todayIn, weekStart } from "@/lib/time";
+import { followUpNumbers } from "@/lib/program";
+import type { Gate, StepStatus } from "@/lib/types";
 import { earnedTags, ninetyDoneOn } from "@/lib/celebrations";
 import { notifyLeadersOfMilestone } from "@/lib/milestone-notify";
 
@@ -131,7 +133,35 @@ export async function runDaily() {
   return { sent: { ...sent, ...lock.sent }, locked: lock.locked, purged_files: purged };
 }
 
-/** Sunday: weekly summary to each active man. */
+/**
+ * Key 2 follow-ups: men whose Key 2 is certified with items not yet signed off,
+ * and which items (reminders only — nothing waits on them).
+ */
+async function followUpsByMan(db: ReturnType<typeof supabaseService>): Promise<Map<string, number[]>> {
+  const { data: certified } = await db.from("milestones").select("man_id").eq("type", "detox21_certified");
+  const ids = [...new Set((certified ?? []).map((m) => m.man_id as string))];
+  const out = new Map<string, number[]>();
+  if (!ids.length) return out;
+  const { data: mod } = await db.from("program_modules").select("id").eq("key", "key_2").single();
+  const { data: steps } = mod ? await db.from("program_steps").select("id, item_number, gate_type").eq("module_id", mod.id) : { data: [] };
+  const byStep = new Map((steps ?? []).map((st) => [st.id as string, st as { item_number: number | null; gate_type: Gate }]));
+  // 21 rows per man; the API returns at most 1,000 rows, so ask 40 men at a time.
+  const prog: { man_id: string; step_id: string; status: string }[] = [];
+  for (let i = 0; byStep.size && i < ids.length; i += 40) {
+    const { data } = await db.from("step_progress").select("man_id, step_id, status")
+      .in("man_id", ids.slice(i, i + 40)).in("step_id", [...byStep.keys()]);
+    prog.push(...(data ?? []));
+  }
+  for (const id of ids) {
+    const rows = prog.filter((r) => r.man_id === id && byStep.has(r.step_id))
+      .map((r) => ({ ...byStep.get(r.step_id)!, status: r.status as StepStatus }));
+    const open = followUpNumbers(rows);
+    if (open.length) out.set(id, open);
+  }
+  return out;
+}
+
+/** Sunday: weekly summary to each active man, plus his Key 2 follow-ups reminder. */
 export async function runWeeklyMember() {
   const { db, men } = await base();
   const since = new Date(Date.now() - 7 * DAY).toISOString().slice(0, 10);
@@ -140,8 +170,12 @@ export async function runWeeklyMember() {
     db.from("fishing_contacts").select("man_id, week_start"),
     db.from("step_progress").select("man_id, status"),
   ]);
-  let n = 0;
+  const followUps = await followUpsByMan(db);
+  let n = 0, reminders = 0;
   for (const p of men) {
+    const open = followUps.get(p.id);
+    if (open && await sendTemplate(p.id, "key2_followups", { count: open.length, items: open.map((x) => `#${x}`).join(", ") },
+      { dedupeKey: `followups:${todayIn("UTC")}` })) reminders++;
     const mine = (logs ?? []).filter((l) => l.man_id === p.id);
     const ninety = ninetyCount(mine, ninetyStart(p));
     const days = p.sobriety_start_date ? daysBetween(p.sobriety_start_date, todayIn(p.timezone)) : "not set";
@@ -153,7 +187,7 @@ export async function runWeeklyMember() {
     }, { dedupeKey: todayIn("UTC") });
     if (ok) n++;
   }
-  return { sent: n };
+  return { sent: n, key2_followups: reminders };
 }
 
 /** Monday: digest to every leader. */
@@ -171,9 +205,13 @@ export async function runWeeklyLeader() {
     return (g === "triple" && p.status === "ap_initialed") || (g === "leader" && p.status === "self_initialed");
   }).length;
   const inactive = men.filter((p) => Date.now() - new Date(p.last_active_at).getTime() >= 7 * DAY).length;
+  const followUps = await followUpsByMan(db);
+  const withFollowUps = men.filter((p) => followUps.has(p.id));
+  const followupList = withFollowUps.slice(0, 15).map((p) => `  ${p.first_name}: ${followUps.get(p.id)!.map((x) => `#${x}`).join(", ")}`).join("\n");
   let n = 0;
   for (const l of leaders) {
-    if (await sendTemplate(l, "weekly_leader_digest", { pending: pending ?? 0, review, matches: matches ?? 0, inactive, panic: panic ?? 0 }, { dedupeKey: todayIn("UTC") })) n++;
+    if (await sendTemplate(l, "weekly_leader_digest", { pending: pending ?? 0, review, matches: matches ?? 0, inactive, panic: panic ?? 0,
+      followups: withFollowUps.length, followup_list: followupList || undefined }, { dedupeKey: todayIn("UTC") })) n++;
   }
   return { sent: n };
 }
