@@ -39,6 +39,8 @@ export function BadgeShelf({ program, stage, sobrietyStart, timezone, self }: {
               </p>
             )}
             <TimeCoins coins={coins} progress={tagProgress(coins, today)} />
+            {coins.some((c) => c.earned)
+              ? <p className="text-xs text-muted">Hover over or tap an earned tag to turn it over and read the verse on the back.</p> : null}
           </>
         ) : (
           <p className="text-sm text-muted">

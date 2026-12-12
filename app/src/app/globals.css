@@ -170,3 +170,16 @@ html[data-holiday] .hero-photo::after {
   .celebrate, .celebrate-card, .celebrate-medal { animation: none; }
   .confetti { display: none; }
 }
+
+/* Key tags turn over to show the verse on the back: hover with a mouse, tap on a phone. */
+.tag-flip { perspective: 600px; display: block; cursor: pointer; background: none; border: 0; padding: 0;
+  position: relative; transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1); }
+/* Turned over: a little bigger so the verse is easy to read. */
+.tag-flip.is-flipped { transform: scale(1.4); z-index: 20; }
+@media (hover: hover) { .tag-flip:hover { transform: scale(1.4); z-index: 20; } }
+.tag-flip-inner { display: grid; transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1); transform-style: preserve-3d; }
+.tag-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; justify-content: center; }
+.tag-back { transform: rotateY(180deg); }
+.tag-flip.is-flipped .tag-flip-inner { transform: rotateY(180deg); }
+@media (hover: hover) { .tag-flip:hover .tag-flip-inner { transform: rotateY(180deg); } }
+@media (prefers-reduced-motion: reduce) { .tag-flip, .tag-flip-inner { transition: none; } }

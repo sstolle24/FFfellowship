@@ -1,5 +1,7 @@
 import type { ProgramBadge, TimeCoin } from "@/lib/badges";
 import { fmtDate } from "@/lib/time";
+import { tagVerse, wrapVerse } from "@/lib/tag-verses";
+import { FlipTag } from "@/components/FlipTag";
 
 /** Gold for earned badges; faint dashed outline for ones still ahead. */
 function Gold({ id }: { id: string }) {
@@ -137,6 +139,37 @@ export function KeyTag({ c }: { c: TimeCoin }) {
   );
 }
 
+/** The back of a key tag: the verse, its reference, a gold divider and the milestone (from the keytag report). */
+export function KeyTagBack({ c }: { c: TimeCoin }) {
+  const [top, base, edge, text] = TAG[c.color];
+  const v = tagVerse(c.id);
+  const g = `tagb-${c.color}`;
+  const body = "M50 34 C67 34 77 46 83 66 C90 90 95 116 89 133 C84 145 68 148 50 148 C32 148 16 145 11 133 C5 116 10 90 17 66 C23 46 33 34 50 34 Z";
+  const inner = "M50 42 C63 42 71 52 76 69 C82 91 87 114 82 128 C78 138 66 141 50 141 C34 141 22 138 18 128 C13 114 18 91 24 69 C29 52 37 42 50 42 Z";
+  // Bigger letters for short verses; smaller (more per line) for long ones.
+  const long = (v?.text.length ?? 0) > 44;
+  const lines = v ? wrapVerse(v.text, long ? 16 : 13) : [];
+  const size = long ? 7.6 : 8.8, lead = size * 1.18;
+  const y0 = 90 - ((lines.length - 1) * lead) / 2 - 5;
+  return (
+    <svg viewBox="0 0 100 150" className="h-28 w-auto sm:h-32" aria-hidden="true">
+      <defs><linearGradient id={g} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={top} /><stop offset="0.65" stopColor={base} /></linearGradient></defs>
+      <rect x="42" y="22" width="16" height="18" rx="4" fill={base} stroke={edge} strokeWidth="1.5" />
+      <circle cx="50" cy="15" r="12" fill="none" stroke="#c5c9cf" strokeWidth="5" />
+      <circle cx="50" cy="15" r="12" fill="none" stroke="#ffffff" strokeWidth="1.5" opacity="0.7" />
+      <path d={body} fill={`url(#${g})`} stroke={edge} strokeWidth="2" />
+      <path d={inner} fill="none" stroke={edge} strokeWidth="1.2" strokeDasharray="3 2.5" opacity="0.55" />
+      <circle cx="50" cy="46" r="3.6" fill="#d9b04a" stroke="#7a5410" strokeWidth="1.2" />
+      <g fontFamily="Georgia, 'Times New Roman', serif" fill={text} textAnchor="middle">
+        {lines.map((l, i) => <text key={i} x="50" y={y0 + i * lead} fontSize={size} fontStyle="italic">{l}</text>)}
+        {v && <text x="50" y={y0 + lines.length * lead + 3} fontSize="7" fontWeight="700">{v.ref}</text>}
+        <line x1="34" y1="126" x2="66" y2="126" stroke="#d9b04a" strokeWidth="1.2" />
+        <text x="50" y="137" fontSize="8" fontWeight="700" letterSpacing="0.5" style={{ fontVariant: "small-caps" }}>{c.short}</text>
+      </g>
+    </svg>
+  );
+}
+
 /** His key tags: earned ones in color with a check; the next one with a progress bar; later ones faded with their date. */
 export function TimeCoins({ coins, progress }: { coins: TimeCoin[]; progress?: { id: string; pct: number } | null }) {
   return (
@@ -146,7 +179,10 @@ export function TimeCoins({ coins, progress }: { coins: TimeCoin[]; progress?: {
         return (
           <li key={c.id} className="flex flex-col items-center text-center">
             <div className={`relative ${c.earned ? "" : next ? "opacity-60" : "opacity-30 grayscale-[40%]"}`}>
-              <KeyTag c={c} />
+              {c.earned && tagVerse(c.id) ? (
+                <FlipTag front={<KeyTag c={c} />} back={<KeyTagBack c={c} />} label={c.label}
+                  verse={`${tagVerse(c.id)!.text} ${tagVerse(c.id)!.ref}`} />
+              ) : <KeyTag c={c} />}
               {c.earned && (
                 <span className="absolute -bottom-1 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-ok text-xs font-bold text-white shadow ring-2 ring-white" aria-hidden="true">✓</span>
               )}
