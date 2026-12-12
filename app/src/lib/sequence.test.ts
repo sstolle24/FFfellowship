@@ -227,3 +227,17 @@ describe("Key 2 follow-ups (certified at 17, the rest still open)", () => {
     expect(programBadges({ key1Done: true, key2Done: true, key3Done: false, milestones: [] }).find((x) => x.id === "key2")!.note).toBeUndefined();
   });
 });
+
+describe("follow-ups don't hold up the next step", () => {
+  it("a certified man's next step is Key 3, not a Key 2 follow-up", async () => {
+    const { nextStep: next } = await import("./program");
+    const steps = [step("key_2", 1), step("key_2", 2), step("key_3_part_1", 1, { title: "Bill's Story worksheet — Part 1" })];
+    const load = (certified: boolean) => loadProgram(fakeDb({
+      program_modules: [mod("key_2", 1), mod("key_3_part_1", 2)], program_steps: steps,
+      step_progress: [prog("key_2-1", "leader_initialed"), prog("key_2-2", "open"), prog("key_3_part_1-1", "open")],
+      milestones: certified ? [{ type: "detox21_certified" }] : [], profiles: [{ stage: "key_3" }],
+    }), "m");
+    expect(next(await load(true)).label).toBe("Bill's Story worksheet — Part 1");
+    expect(next(await load(false)).label).toBe("#2 key_2 2");
+  });
+});

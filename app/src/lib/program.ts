@@ -185,6 +185,8 @@ export function followUpNumbers(rows: { item_number: number | null; status: Step
 export function nextStep(p: Program): { label: string; href: string } {
   for (const m of p.modules) {
     if (!m.unlocked) continue;
+    // Certified Key 2: its follow-ups have their own reminder and don't hold up what's next.
+    if (m.key === "key_2" && m.done) continue;
     const returned = m.steps.find((s) => s.progress?.status === "returned");
     if (returned) return { label: `Revise: ${returned.item_number ? `#${returned.item_number} ` : ""}${returned.title}`, href: `/app/step/${returned.progress!.id}` };
     if (m.key === "key_1") {
