@@ -20,12 +20,43 @@ export async function milestoneRecipients(man: Man): Promise<string[]> {
  * Tells his leaders and the admins that a man hit a milestone. Once per
  * milestone (dedupe), so the daily job and an immediate send can't double up.
  */
-export async function notifyLeadersOfMilestone(man: Man, what: string, dedupe: string): Promise<number> {
+export async function notifyLeadersOfMilestone(man: Man, what: string, dedupe: string, skip: string[] = []): Promise<number> {
   let n = 0;
   for (const id of await milestoneRecipients(man)) {
+    if (skip.includes(id)) continue;
     if (await sendTemplate(id, "member_milestone", { man: man.first_name, man_id: man.id, what }, { dedupeKey: `${man.id}:${dedupe}` })) n++;
   }
   return n;
+}
+
+/** What the leader email says for each program milestone ("Mike is Detox-21 certified"). */
+export const PROGRAM_MILESTONE_WORDS: Record<string, string> = {
+  detox21_certified: "is Detox-21 certified (all 21 of Key 2 signed off)",
+  keys_complete: "completed all 3 Keys",
+  fellowship_certified: "is Fellowship certified",
+  certified_another: "sponsored a man to certification",
+  ministry_eligible: "is now ministry eligible",
+};
+
+/** A program milestone was awarded: tell his leaders and the admins (once per milestone). */
+export async function notifyProgramMilestone(manId: string, type: string, skip: string[] = []) {
+  const words = PROGRAM_MILESTONE_WORDS[type];
+  if (!words) return 0;
+  const db = supabaseService();
+  const { data: man } = await db.from("profiles").select("id, first_name, primary_leader_id").eq("id", manId).single();
+  if (!man) return 0;
+  let what = words, dedupe = `program:${type}`;
+  if (type === "certified_another") {
+    // He can earn this more than once: one email per man he sponsored through.
+    const { data: m } = await db.from("milestones").select("related_man_id").eq("man_id", manId).eq("type", type)
+      .order("awarded_at", { ascending: false }).limit(1).maybeSingle();
+    if (m?.related_man_id) {
+      const { data: r } = await db.from("profiles").select("first_name").eq("id", m.related_man_id).single();
+      if (r?.first_name) what = `sponsored ${r.first_name} to certification`;
+      dedupe = `program:${type}:${m.related_man_id}`;
+    }
+  }
+  return notifyLeadersOfMilestone(man, what, dedupe, skip);
 }
 
 /** Right after he logs a meeting: if that was his 90th, email him and his leaders now (not tomorrow). */

@@ -204,7 +204,7 @@ export type TemplateName = keyof typeof TEMPLATES;
 export const OPTIONAL_PREFS: Record<string, string> = {
   progress: "Approvals and newly unlocked modules",
   milestones: "Sobriety and 90-in-90 milestones",
-  brothers_milestones: "When a man hits a sobriety or 90-in-90 milestone (leaders and admins)",
+  brothers_milestones: "When a man hits a milestone: sobriety time, 90 in 90, Keys and certification (leaders and admins)",
   ninety_reminders: "Evening reminder to log your 90 in 90 meeting",
   inactivity: "Inactivity nudges",
   weekly_summary: "Sunday weekly summary",

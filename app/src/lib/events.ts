@@ -2,6 +2,7 @@ import "server-only";
 import { supabaseService } from "@/lib/supabase/server";
 import { sendTemplate, type TemplateName } from "@/lib/email";
 import type { RpcEvent } from "@/lib/types";
+import { notifyProgramMilestone } from "@/lib/milestone-notify";
 
 /** Who to notify, resolved with the service client (no user session involved). */
 async function mentorsOf(man: string): Promise<string[]> {
@@ -91,7 +92,10 @@ async function handle(e: RpcEvent) {
       const m = e.milestone as string;
       if (["detox21_certified", "keys_complete", "fellowship_certified", "certified_another", "ministry_eligible"].includes(m)) {
         await send([man!], m as TemplateName);
-        if (m === "keys_complete") await send(await leadersFor(man), "leader_review_needed", { man: manName, step: "Certification packet" });
+        // Leaders who get the "packet ready for review" email don't also get the milestone email.
+        const reviewers = m === "keys_complete" ? await leadersFor(man) : [];
+        if (reviewers.length) await send(reviewers, "leader_review_needed", { man: manName, step: "Certification packet" });
+        await notifyProgramMilestone(man!, m, reviewers);
       }
       return;
     }
