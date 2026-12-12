@@ -1,6 +1,7 @@
 /** App-side checks for the sequential program and Steven's Oct 2026 polish list. */
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { programBadges } from "./badges";
 
 vi.mock("server-only", () => ({}));
 const { loadProgram, nextStep } = await import("./program");
@@ -223,7 +224,7 @@ describe("Key 2 follow-ups (certified at 17, the rest still open)", () => {
   it("the Key 2 badge says how many are left", async () => {
     const { programBadges } = await import("./badges");
     const b = programBadges({ key1Done: true, key2Done: true, key3Done: false, milestones: [], key2Left: 4 });
-    expect(b.find((x) => x.id === "key2")).toMatchObject({ earned: true, note: "4 follow-ups left" });
+    expect(b.find((x) => x.id === "key2")).toMatchObject({ earned: true, note: "4 pending", pending: 4 });
     expect(programBadges({ key1Done: true, key2Done: true, key3Done: false, milestones: [] }).find((x) => x.id === "key2")!.note).toBeUndefined();
   });
 });
@@ -240,4 +241,12 @@ describe("follow-ups don't hold up the next step", () => {
     expect(next(await load(true)).label).toBe("Bill's Story worksheet — Part 1");
     expect(next(await load(false)).label).toBe("#2 key_2 2");
   });
+});
+
+describe("Key 2 badge lights up at 17 signed off", () => {
+  const k2 = (signed: number) => programBadges({ key1Done: true, key2Done: false, key3Done: false, milestones: [], key2Signed: signed, key2Left: 21 - signed })
+    .find((x) => x.id === "key2")!;
+  it("16 signed off: not yet", () => expect(k2(16)).toMatchObject({ earned: false, pending: undefined, note: undefined }));
+  it("17 signed off: lit, with 4 pending", () => expect(k2(17)).toMatchObject({ earned: true, pending: 4, note: "4 pending" }));
+  it("all 21: lit, no marker", () => expect(k2(21)).toMatchObject({ earned: true, pending: undefined }));
 });

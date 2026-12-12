@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { key2FollowUps, type Program } from "@/lib/program";
+import { stepDone, type Program } from "@/lib/program";
 import { programBadges, stageBadge, tagProgress, timeClean, timeCoins } from "@/lib/badges";
 import { daysBetween, fmtDate, todayIn } from "@/lib/time";
 import { Badge, Card } from "@/components/ui";
@@ -10,10 +10,12 @@ export function BadgeShelf({ program, stage, sobrietyStart, timezone, self }: {
   program: Program; stage: string; sobrietyStart: string | null; timezone: string; self: boolean;
 }) {
   const today = todayIn(timezone);
+  const k2 = program.byKey.key_2.steps;
+  const k2Signed = k2.filter((s) => stepDone(s.progress?.status, s.gate_type)).length;
   const badges = programBadges({
     key1Done: program.byKey.key_1.done, key2Done: program.byKey.key_2.done,
     key3Done: program.byKey.key_3_part_1.done && program.byKey.key_3_part_2.done, milestones: program.milestones,
-    key2Left: key2FollowUps(program).length,
+    key2Signed: k2Signed, key2Left: k2.length - k2Signed,
   });
   const clean = timeClean(sobrietyStart, today);
   const coins = timeCoins(sobrietyStart, today);

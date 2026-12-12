@@ -83,10 +83,16 @@ export function ProgramBadges({ badges }: { badges: ProgramBadge[] }) {
     <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
       {badges.map((b) => (
         <li key={b.id} className={`flex flex-col items-center text-center ${b.earned ? "text-gold" : "text-muted/50"}`} title={b.hint}>
-          {ART[b.id](b.earned)}
+          <span className="relative inline-block">
+            {ART[b.id](b.earned)}
+            {b.pending ? (
+              <span className="absolute -right-2 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-amber-500 px-1 text-xs font-bold text-white shadow"
+                aria-hidden="true">{b.pending}</span>
+            ) : null}
+          </span>
           <span className={`mt-1 text-sm font-semibold ${b.earned ? "text-ink" : "text-muted"}`}>{b.label}</span>
           <span className="text-xs text-muted">{b.earned ? "Earned" : "Not yet"}</span>
-          {b.earned && b.note && <span className="mt-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-950">{b.note}</span>}
+          {b.earned && b.note && <span className="mt-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-950">{b.note}<span className="sr-only"> items still to sign off</span></span>}
           <span className="sr-only">{b.hint}</span>
         </li>
       ))}
