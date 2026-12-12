@@ -21,6 +21,7 @@ function fakeDb(tables: Record<string, unknown[]>) {
       const res = Promise.resolve({ data: tables[t] ?? [], error: null });
       const chain: Record<string, unknown> = { then: res.then.bind(res) };
       for (const k of ["select", "order", "eq", "in"]) chain[k] = () => chain;
+      chain.maybeSingle = () => Promise.resolve({ data: (tables[t] ?? [])[0] ?? null, error: null });
       return chain;
     },
   } as unknown as SupabaseClient;
@@ -162,5 +163,30 @@ describe("certification packet: Key 1 reflections", () => {
     expect(src.indexOf("Key 1 — Video reflections")).toBeLessThan(src.indexOf('title="Key 1 — Fishing worksheet"'));
     expect(src).toMatch(/No reflection on file/);
     expect(src).toMatch(/packetReflections\(program\.byKey\.key_1\)/);
+  });
+});
+
+describe("Key 3 opens at 17 of the 21 signed off (mirror of app.key3_open, 0032)", () => {
+  const k3 = (k2: string[], stage = "key_2") => {
+    const steps = [step("key_1", 1, { gate_type: "self" }), ...k2.map((_, i) => step("key_2", i + 1)), step("key_3_part_1", 1)];
+    return loadProgram(fakeDb({
+      program_modules: [mod("key_1", 1), mod("key_2", 2), mod("key_3_part_1", 3)],
+      program_steps: steps,
+      step_progress: [prog("key_1-1", "self_initialed"), ...k2.map((st, i) => prog(`key_2-${i + 1}`, st)), prog("key_3_part_1-1", "locked")],
+      profiles: [{ stage }],
+    }), "m");
+  };
+  const mix = (signed: number, rest: string) => Array.from({ length: 21 }, (_, i) => (i < signed ? "leader_initialed" : rest));
+
+  it("his own initials don't count; 16 signed off is still locked; 17 opens it", async () => {
+    expect((await k3(mix(0, "self_initialed"))).byKey.key_3_part_1.lockNote)
+      .toBe("Get 17 of the 21 Key 2 items signed off first (0 signed off so far).");
+    expect((await k3(mix(16, "ap_initialed"))).byKey.key_3_part_1.lockNote)
+      .toBe("Get 17 of the 21 Key 2 items signed off first (16 signed off so far).");
+    expect((await k3(mix(17, "open"))).byKey.key_3_part_1.unlocked).toBe(true);
+  });
+
+  it("men already in Key 3 keep it open", async () => {
+    expect((await k3(mix(16, "self_initialed"), "key_3")).byKey.key_3_part_1.unlocked).toBe(true);
   });
 });

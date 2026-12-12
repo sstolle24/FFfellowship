@@ -41,7 +41,7 @@ export function ProgramView({ man, program, names, self, key2Closing }: {
                 {self && m.key === "key_3_part_1" && <WorksheetDownload />}
                 {m.key === "key_2" && !m.done && (
                   <div role="note" className="rounded-xl border border-amber-500/70 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
-                    <span aria-hidden="true" className="mr-1">⚠</span><strong>Heads up:</strong> Key 3 opens once {self ? "you've" : "he's"} done {self ? "your" : "his"} part of {KEY3_OPENS_AT} of the 21 (about 75%).
+                    <span aria-hidden="true" className="mr-1">⚠</span><strong>Heads up:</strong> Key 3 opens once {KEY3_OPENS_AT} of {self ? "your" : "his"} 21 are signed off (about 80%).
                     Opening Key 3 early does <strong>not</strong> mean {self ? "you're" : "he's"} certified. Every one of the 21 still has to be completed and
                     signed off, and Key 2 certified, before the certification packet opens. Finish as many of the 21 as {self ? "you" : "he"} can before
                     moving on — they&apos;re the foundation of {self ? "your" : "his"} program.

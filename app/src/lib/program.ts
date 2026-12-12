@@ -35,8 +35,8 @@ const PREV_KEY: Partial<Record<ModuleKey, string>> = {
   key_1: "Module 0", key_2: "Key 1", key_3_part_1: "Key 2", key_3_part_2: "Key 3 Part 1", certification: "Key 3",
 };
 
-/** Key 3 opens once his part of this many of the 21 Key 2 items is done (mirrors app.key3_opens_at). */
-export const KEY3_OPENS_AT = 16;
+/** Key 3 opens once this many of the 21 Key 2 items are signed off (mirrors app.key3_opens_at, 0032). */
+export const KEY3_OPENS_AT = 17;
 
 /** Keys whose items all open at once (mirrors app.opens_together). */
 export const OPENS_TOGETHER: string[] = ["key_2"];
@@ -62,7 +62,7 @@ export function stepDone(s: StepStatus | undefined, g: Gate) {
  * so RLS decides whether the caller may see it (self, active AP/sponsor, leader).
  */
 export async function loadProgram(db: SupabaseClient, manId: string, opts: { links?: boolean } = {}) {
-  const [mods, steps, prog, subs, vids, vprog, qs, ans, ms] = await Promise.all([
+  const [mods, steps, prog, subs, vids, vprog, qs, ans, ms, prof] = await Promise.all([
     db.from("program_modules").select("*").order("order_no"),
     db.from("program_steps").select("*").order("order_no"),
     db.from("step_progress").select("*").eq("man_id", manId),
@@ -72,6 +72,7 @@ export async function loadProgram(db: SupabaseClient, manId: string, opts: { lin
     db.from("worksheet_questions").select("*").order("order_no"),
     db.from("worksheet_answers").select("question_id, slot, answer").eq("man_id", manId),
     db.from("milestones").select("type, awarded_at, related_man_id").eq("man_id", manId),
+    db.from("profiles").select("stage").eq("id", manId).maybeSingle(),
   ]);
   const progBy = new Map((prog.data as StepProgress[] ?? []).map((p) => [p.step_id, p]));
   const subsBy = new Map<string, Submission[]>();
@@ -140,17 +141,19 @@ export async function loadProgram(db: SupabaseClient, manId: string, opts: { lin
         && (m.key !== "key_1" || videos.every((v) => v.watched_at));
     return { ...m, steps: st, videos, questions, unlocked: st.some((s) => s.progress && s.progress.status !== "locked"), done, lockNote: null };
   });
-  // Key 3 opens at 16 of the 21 (his part), not at Key 2's certification (mirrors app.key3_open).
+  // Key 3 opens at 17 of the 21 signed off, not at Key 2's certification; once he's in
+  // Key 3 it stays open (mirrors app.key3_open).
   const k1 = modules.find((m) => m.key === "key_1"), k2 = modules.find((m) => m.key === "key_2");
-  const k2Done = k2?.steps.filter((s) => selfDone(s.progress?.status)).length ?? 0;
-  const key3Open = !!k2?.done || (!!k1?.done && k2Done >= KEY3_OPENS_AT);
+  const k2Done = k2?.steps.filter((s) => stepDone(s.progress?.status, s.gate_type)).length ?? 0;
+  const inKey3 = ["key_3", "certification_review", "certified", "ministry_eligible"].includes((prof.data as { stage?: string } | null)?.stage ?? "");
+  const key3Open = !!k2?.done || inKey3 || (!!k1?.done && k2Done >= KEY3_OPENS_AT);
   // Key 1 and Key 3 Part 1 open with their videos (their first step waits for them).
   for (const [i, m] of modules.entries()) {
     if (m.key === "key_1" && i > 0 && modules[i - 1].done) m.unlocked = true;
     if (m.key === "key_3_part_1" && key3Open) m.unlocked = true;
     if (!m.unlocked) {
       m.lockNote = (m.key === "key_3_part_1" || m.key === "key_3_part_2") && !key3Open
-        ? `Finish your part of ${KEY3_OPENS_AT} of the 21 Key 2 items first (${k2Done} done so far).`
+        ? `Get ${KEY3_OPENS_AT} of the 21 Key 2 items signed off first (${k2Done} signed off so far).`
         : m.key === "certification" && !k2?.done ? "Finish Key 2 (all 21 signed off and certified) and Key 3 first."
         : `Finish ${PREV_KEY[m.key] ?? "the previous key"} first.`;
       for (const s of m.steps) s.lockNote = m.lockNote;
