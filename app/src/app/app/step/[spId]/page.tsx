@@ -13,6 +13,7 @@ import { OverrideApForm, ReturnForm, TextTurnIn, WorksheetForm } from "@/compone
 import { UploadTurnIn } from "@/components/UploadTurnIn";
 import { Scripture } from "@/components/Scripture";
 import { initialAp, initialLeader, initialSelf, removeSubmission, setReadToGroup, withdrawInitial } from "../../actions";
+import { WorksheetDownload } from "@/components/WorksheetDownload";
 
 export const metadata = { title: "Program item" };
 
@@ -178,6 +179,7 @@ export default async function StepPage({ params }: { params: Promise<{ spId: str
       {(step.turn_in || step.requires_upload || isWorksheet) && (
         <Card className="order-3 space-y-4">
           <h2 className="text-lg text-gold">{isWorksheet ? "Or upload your paper worksheet" : "Turn in"}</h2>
+          {self && isWorksheet && (mod?.key === "key_3_part_1" || mod?.key === "key_3_part_2") && <WorksheetDownload />}
           {editable && (
             <>
               {!isWorksheet && <TextTurnIn spId={sp.id} />}

@@ -9,6 +9,7 @@ import { VideoCheck } from "@/components/VideoCheck";
 import { CopyButton } from "@/components/CopyButton";
 import { KeyMeaning } from "@/components/KeyMeaning";
 import { keyInfoFor } from "@/lib/keys";
+import { WorksheetDownload } from "@/components/WorksheetDownload";
 
 /** The whole program for one man. `self` shows his own video check-offs; others see read-only status. */
 export function ProgramView({ man, program, names, self, key2Closing }: {
@@ -37,6 +38,7 @@ export function ProgramView({ man, program, names, self, key2Closing }: {
                     <div className="mt-3 max-w-prose whitespace-pre-line leading-relaxed"><Scripture text={m.description} /></div>
                   </details>
                 )}
+                {self && m.key === "key_3_part_1" && <WorksheetDownload />}
                 {m.key === "key_2" && !m.done && (
                   <div role="note" className="rounded-xl border border-amber-500/70 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
                     <span aria-hidden="true" className="mr-1">⚠</span><strong>Heads up:</strong> Key 3 opens once {self ? "you've" : "he's"} done {self ? "your" : "his"} part of {KEY3_OPENS_AT} of the 21 (about 75%).
