@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { OPTIONAL_PREFS } from "@/lib/email";
+import { PanicPicker } from "@/components/PanicPicker";
 import { fmtDate } from "@/lib/time";
 import { ActionForm, Submit } from "@/components/forms";
 import { Card, SectionTitle } from "@/components/ui";
@@ -86,12 +87,7 @@ export default async function Profile() {
             ].map(([n, l, v]) => (
               <label key={n as string} className="flex items-center gap-2"><input type="checkbox" name={n as string} defaultChecked={!!v} className="accent-gold" /> {l as string}</label>
             ))}
-            <div>
-              <label className="lbl" htmlFor="panic">Panic Button recipients (in addition to your AP, sponsor and primary leader). Lists Directory members, the men you walk with, and leaders. Hold Ctrl/⌘ to pick several.</label>
-              <select id="panic" name="panic" multiple defaultValue={panic} className="field min-h-36">
-                {members.map((m) => <option key={m.id} value={m.id}>{m.display_name || m.first_name}</option>)}
-              </select>
-            </div>
+            <PanicPicker members={members.map((m) => ({ id: m.id, name: m.display_name || m.first_name }))} selected={panic} />
             <Submit>Save sharing</Submit>
           </ActionForm>
         </Card>

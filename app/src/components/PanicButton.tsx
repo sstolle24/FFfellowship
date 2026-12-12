@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { panic } from "@/app/app/actions";
+import Link from "next/link";
 import { Card } from "@/components/ui";
 
 type Contact = { first_name: string; phone: string | null; signal: string | null };
@@ -24,6 +25,7 @@ export function PanicButton({ signalUrl }: { signalUrl: string }) {
           >
             {pending ? "Sending…" : "PANIC BUTTON"}
           </button>
+          <Link href="/app/profile#panic" className="mt-2 text-xs text-muted underline hover:text-danger">Choose who gets it</Link>
         </>
       ) : (
         <div className="space-y-2 text-sm">

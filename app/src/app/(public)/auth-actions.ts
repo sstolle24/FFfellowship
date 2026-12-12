@@ -6,7 +6,7 @@ import { supabaseServer, supabaseService } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 import { sendTemplate } from "@/lib/email";
 import { checkLimit, clientIpFrom } from "@/lib/ip";
-import { saveIntakeReason, splitSignUp } from "@/lib/signup";
+import { saveIntakeReason, saveSignUpExtras, splitSignUp } from "@/lib/signup";
 
 export type FormState = { error?: string; ok?: string } | undefined;
 
@@ -48,6 +48,9 @@ const SignUp = z.object({
   sobriety_start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
   heard_about: z.string().trim().max(200).optional(),
   intake_reason: z.string().trim().max(2000).optional(),
+  phone: z.string().trim().regex(/^[0-9+().\-\s]{7,30}$/, "Enter your phone number"),
+  referred_by: z.string().trim().min(1, "Tell us who referred you (or \"no one\")").max(80),
+  commitment: z.literal("on", { error: "Please check the box to confirm you understand the commitment." }),
 });
 
 export async function signUp(_: FormState, form: FormData): Promise<FormState> {
@@ -63,7 +66,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const parsed = SignUp.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   // intake_reason stays out of user metadata (it would ride along in the session JWT).
-  const { email, password, intakeReason, meta } = splitSignUp(parsed.data);
+  const { email, password, intakeReason, meta, extras } = splitSignUp(parsed.data);
 
   const supabase = await supabaseServer();
   const { data, error } = await supabase.auth.signUp({
@@ -76,6 +79,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   if (data.user) {
     // The sign-up trigger created his profile_intake row (empty); fill it in only if still empty.
     if (intakeReason) await saveIntakeReason(supabaseService(), data.user.id, intakeReason);
+    await saveSignUpExtras(supabaseService(), data.user.id, extras);
     await sendTemplate(data.user.id, "welcome").catch(() => {});
     const { data: leaders } = await supabaseService().from("profiles").select("id")
       .in("role", ["leader", "admin"]).eq("status", "active");

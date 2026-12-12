@@ -28,6 +28,8 @@ export interface Profile {
   home_group: string | null;
   service_position: string | null;
   heard_about: string | null;
+  /** Who referred him, from sign-up (0035). */
+  referred_by?: string | null;
   email_prefs: Record<string, boolean>;
   /** Milestone pop-ups he has already seen (0033). */
   celebrated?: string[] | null;

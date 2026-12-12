@@ -47,6 +47,14 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Steven's "under construction" note (Dec 2026). Remove once the videos and content are all in. */}
+      <div className="border-b border-line/60 bg-navy-2">
+        <p role="note" className="mx-auto max-w-4xl px-4 py-4 text-center text-sm leading-relaxed text-ink/90">
+          <strong className="text-gold">We&apos;re still building.</strong> The site and the detox are up and working. We&apos;re adding
+          all the videos and content to make this a fuller experience, but everything you need to get clean and be free is here now.
+        </p>
+      </div>
+
       {on && holiday && <HolidayBanner h={holiday} featured={featured} video={video} image={image} />}
 
       <section className="mx-auto grid max-w-6xl gap-5 px-4 py-16 md:grid-cols-3">

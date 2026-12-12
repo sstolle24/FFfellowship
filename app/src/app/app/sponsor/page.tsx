@@ -18,7 +18,9 @@ export default async function SponsorPage() {
   const { data: offers } = reqIds.length ? await db.from("match_offers").select("*").in("request_id", reqIds) : { data: [] };
   const names = await namesFor(db, [...new Set((offers ?? []).map((o) => o.offerer_id))]);
   const { data: cards } = await db.from("member_cards").select("id, day_count, stage, home_group").in("id", Object.keys(names).length ? Object.keys(names) : ["00000000-0000-0000-0000-000000000000"]);
-  const board = isSponsorRole(me) ? (await db.from("sponsor_board").select("*").order("created_at")).data ?? [] : null;
+  // Everyone sees AP requests (any brother can be an AP); sponsor requests only show to AP/sponsors and leaders (0035).
+  const sponsorRole = isSponsorRole(me);
+  const board = (await db.from("sponsor_board").select("*").order("created_at")).data ?? [];
   const open = (reqs ?? []).filter((r) => ["open", "offered", "pending_leader"].includes(r.status));
 
   return (
@@ -77,13 +79,13 @@ export default async function SponsorPage() {
           </div>
           <div className="sm:col-span-2"><Submit>Post request</Submit></div>
         </ActionForm>
-        <p className="mt-3 text-xs text-muted">On the Sponsor Board, sponsors see only your first name, timezone, day count and stage.</p>
+        <p className="mt-3 text-xs text-muted">On the board, brothers see only your first name, timezone, day count and stage. Any member can see an AP request; only sponsors see sponsor requests.</p>
       </Card>
 
-      {board && (
+      {(
         <section>
-          <h2 className="mb-1 text-lg text-gold">Sponsor Board</h2>
-          <p className="mb-3 text-sm text-muted">Men asking for an AP or sponsor. Offer only if you can talk with him daily.</p>
+          <h2 className="mb-1 text-lg text-gold">{sponsorRole ? "Sponsor Board" : "Men looking for an AP"}</h2>
+          <p className="mb-3 text-sm text-muted">{sponsorRole ? "Men asking for an AP or sponsor." : "Any brother can be an accountability partner."} Offer only if you can talk with him daily.</p>
           {board.length ? (
             <div className="grid gap-2 lg:grid-cols-2 lg:gap-3 xl:grid-cols-3">
               {board.map((b) => (

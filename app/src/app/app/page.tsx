@@ -120,6 +120,10 @@ function TodaysMeetings({ meetings }: { meetings: (Pick<Meeting, "id" | "name" |
       ) : (
         <p className="mt-3 text-sm text-muted">No meetings today in your timezone. Check the full schedule.</p>
       )}
+      <p className="mt-4 border-t border-line pt-3 text-sm text-muted">
+        Need another meeting today? <a href="https://www.sa.org/" target="_blank" rel="noopener noreferrer" className="text-gold underline">Find an SA meeting</a>
+        {" "}(in person, phone or online). SA meetings count toward your 90 in 90.
+      </p>
     </Card>
   );
 }

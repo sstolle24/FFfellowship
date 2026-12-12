@@ -39,7 +39,7 @@ export default async function Members({ searchParams }: { searchParams: Promise<
               <span className="ml-auto text-xs text-muted">Signed up {fmtDate(p.created_at)}</span>
             </div>
             <p className="whitespace-pre-line text-muted">{intakes?.find((i) => i.profile_id === p.id)?.intake_reason || "No intake reason given."}</p>
-            <p className="text-xs text-muted">Heard about us: {p.heard_about || "—"}</p>
+            <p className="text-xs text-muted">Phone: {p.phone ? <a className="underline" href={`tel:${p.phone}`}>{p.phone}</a> : "—"} · Referred by: {p.referred_by || "—"} · Heard about us: {p.heard_about || "—"}</p>
             <ActionForm action={approveMember.bind(null, p.id)} className="flex flex-wrap items-end gap-2">
               <div>
                 <label className="lbl" htmlFor={`l-${p.id}`}>Primary leader</label>

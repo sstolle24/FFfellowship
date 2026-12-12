@@ -87,7 +87,7 @@ export default async function ManDetail({ params }: { params: Promise<{ manId: s
         <Card className="space-y-3 text-sm">
           <h2 className="text-gold">Intake (leaders only)</h2>
           <p className="whitespace-pre-line text-muted">{intake?.intake_reason || "—"}</p>
-          <p className="text-xs text-muted">Heard about us: {man.heard_about || "—"}</p>
+          <p className="text-xs text-muted">Referred by: {man.referred_by || "—"} · Heard about us: {man.heard_about || "—"}</p>
           {(resets ?? []).length > 0 && <p className="text-xs text-muted">Date changes: {resets!.map((r) => `${fmtDate(r.old_date) || "none"} → ${fmtDate(r.new_date)}`).join("; ")}</p>}
         </Card>
         <Card className="space-y-3 text-sm">

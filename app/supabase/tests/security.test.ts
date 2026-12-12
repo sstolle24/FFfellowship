@@ -282,8 +282,8 @@ describe("Key 2 — triple gate", () => {
   it("0013: every item opens with Key 2 except the AP review (#20), which waits for his part of the rest", async () => {
     for (let n = 1; n <= 21; n++) expect((await sp(N1, "key_2", n)).status, `#${n}`).toBe(n === 20 ? "locked" : "open");
     const s20 = await sp(N1, "key_2", 20);
-    const reason = "Finish your part of #1, #3, #4, #5, #6, #7, #8, #9, #11, #13, #14, #15, #17, #21 first.";
-    expect(await rpc(N1, "step_lock_reason", s20.id)).toBe(reason); // background items (#2, #10, #12, #16, #18, #19) don't count
+    const reason = "Finish your part of #1, #3, #4, #5, #6, #7, #8, #9, #11, #13, #14, #15 first.";
+    expect(await rpc(N1, "step_lock_reason", s20.id)).toBe(reason); // ongoing items (#2, #10, #12, #16, #17, #18, #19, #21) don't count
     await expect(rpc(N1, "initial_self", s20.id)).rejects.toThrow(/Finish your part of #1, #3/);
     await expect(rpc(N1, "add_submission", s20.id, "early", null)).rejects.toThrow(/Finish your part/);
     expect(await rpc(STRANGER, "step_lock_reason", s20.id)).toBeNull(); // strangers learn nothing
@@ -296,7 +296,7 @@ describe("Key 2 — triple gate", () => {
       expect((await sp(N1, "key_2", n)).status, `#${n}`).toBe("self_initialed");
     }
     expect(await rpc(N1, "step_lock_reason", (await sp(N1, "key_2", 20)).id))
-      .toBe("Finish your part of #9, #11, #13, #14, #15, #17, #21 first.");
+      .toBe("Finish your part of #9, #11, #13, #14, #15 first.");
   });
 
   it("orange item can't be initialed without a turn-in", async () => {
@@ -1561,5 +1561,32 @@ describe("Key 2 can be certified at 17 of the 21 signed off (0034)", () => {
     expect(r.events.some((e: { milestone?: string }) => e.milestone === "detox21_certified")).toBe(true);
     expect(await admin(`select app.module_done($1, 'key_2') as done`, [man])).toEqual([{ done: true }]);
     expect((await sp(man, "key_2", 21)).status).not.toBe("leader_initialed"); // still his to finish
+  });
+});
+
+describe("Steven's quick fixes (0035)", () => {
+  it("#17 and #21 are ongoing: they don't hold up the AP review (#20)", async () => {
+    const r = await admin(`select ps.item_number, ps.helper->>'background' as bg from program_steps ps
+      join program_modules pm on pm.id = ps.module_id and pm.key = 'key_2' where ps.item_number in (17, 21) order by 1`);
+    expect(r).toEqual([{ item_number: 17, bg: "true" }, { item_number: 21, bg: "true" }]);
+  });
+
+  it("any active member sees and can offer on AP requests; sponsor requests stay with sponsors", async () => {
+    const [asker, asker2, brother] = [await newUser("Abe"), await newUser("Ben"), await newUser("Cy")];
+    for (const m of [asker, asker2, brother]) await rpc(LEADER, "approve_member", m, LEADER);
+    const ap = (await rpc(asker, "create_match_request", "ap", "America/Chicago", "mornings", "text", null)).id;
+    const sp2 = (await rpc(asker2, "create_match_request", "sponsor", "America/Chicago", "mornings", "text", null)).id;
+    const board = await rows(brother, `select request_id, type from sponsor_board`);
+    expect(board.map((b) => b.request_id)).toContain(ap);
+    expect(board.map((b) => b.request_id)).not.toContain(sp2);
+    await expect(rpc(brother, "offer_match", sp2)).rejects.toThrow(/Only AP\/sponsors and leaders/);
+    await rpc(brother, "offer_match", ap);
+    expect((await admin(`select status from match_requests where id = $1`, [ap]))[0].status).toBe("offered");
+    expect(await rows(PENDING, `select * from sponsor_board where request_id = $1`, [ap])).toHaveLength(0); // not approved yet
+  });
+
+  it("profiles keep who referred him", async () => {
+    expect(await admin(`select data_type from information_schema.columns where table_name = 'profiles' and column_name = 'referred_by'`))
+      .toEqual([{ data_type: "text" }]);
   });
 });

@@ -57,7 +57,7 @@ TURN_IN = {9, 10, 11, 13, 14, 15}
 DUE = {12: 14, 19: 30, 18: 90}
 # Timed / waiting-on-others items: start when they open and don't block the next
 # item while their timer runs (still need every sign-off before Key 2 completes).
-BACKGROUND = {2, 10, 12, 16, 18, 19}
+BACKGROUND = {2, 10, 12, 16, 17, 18, 19, 21}  # 17, 21 ongoing practices (0035)
 HELPERS = {
     4: {"type": "meeting_link_joined", "sub": "D"},
     16: {"type": "relationship", "rel": "ap"},

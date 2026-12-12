@@ -49,6 +49,12 @@ describe("L3: intake_reason never goes into user metadata", () => {
     expect(splitSignUp({ email: "a", password: "b", intake_reason: "  " }).intakeReason).toBeNull();
   });
 
+  it("0035: phone, referred-by and the commitment box stay out of metadata too", () => {
+    const r = splitSignUp({ email: "a@b.c", password: "pw", first_name: "Al", phone: " 555-123-4567 ", referred_by: " Steven ", commitment: "on" });
+    expect(r.meta).toEqual({ first_name: "Al" });
+    expect(r.extras).toEqual({ phone: "555-123-4567", referred_by: "Steven" });
+  });
+
   it("the sign-up action sends `meta` (not the raw form) and writes intake with the service client", () => {
     const src = readFileSync(join(root, "src/app/(public)/auth-actions.ts"), "utf8");
     expect(src).toMatch(/options: \{ data: meta,/);
