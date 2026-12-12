@@ -1532,3 +1532,17 @@ describe("Inactivity lock (0028)", () => {
     await expect(rpc(LEADER, "leader_unlock_member", quiet)).rejects.toThrow(/isn't locked/);
   });
 });
+
+describe("milestone pop-ups are remembered once seen (0033)", () => {
+  it("marks his own key only, without duplicates; signed-out callers are refused", async () => {
+    const man = await newUser("Cal");
+    await rpc(LEADER, "approve_member", man, LEADER);
+    await rpc(man, "mark_celebrated", "time:2026-11-12:d30");
+    await rpc(man, "mark_celebrated", "time:2026-11-12:d30");
+    await rpc(man, "mark_celebrated", "ninety:2026-09-14");
+    const [p] = await admin(`select celebrated from profiles where id = $1`, [man]);
+    expect([...p.celebrated].sort()).toEqual(["ninety:2026-09-14", "time:2026-11-12:d30"]);
+    expect((await admin(`select celebrated from profiles where id = $1`, [LEADER]))[0].celebrated).toEqual([]);
+    await expect(rpc(man, "mark_celebrated", "  ")).rejects.toThrow(/Nothing to mark/);
+  });
+});

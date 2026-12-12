@@ -4,8 +4,9 @@ import { sendTemplate } from "@/lib/email";
 import { purgeDeletedAccount } from "@/lib/purge";
 import { ninetyCount, ninetyReminderDue, ninetyStart } from "@/lib/ninety";
 import { daysBetween, todayIn, weekStart } from "@/lib/time";
+import { earnedTags, ninetyDoneOn } from "@/lib/celebrations";
+import { notifyLeadersOfMilestone } from "@/lib/milestone-notify";
 
-const SOBRIETY_MILESTONES = [7, 30, 60, 90, 365];
 const DAY = 86_400_000;
 
 type P = {
@@ -86,21 +87,24 @@ export async function runDaily() {
       for (const l of leadersFor(p)) if (l !== p.id) tick("day75_no_sponsor", await sendTemplate(l, "day75_no_sponsor", { man: p.first_name, man_id: p.id }, { dedupeKey: `${p.id}:${p.program_start_date}` }));
     }
 
-    // Sobriety milestones: send on the day, or catch up within 3 days if a run was missed.
-    if (p.sobriety_start_date) {
-      const d = daysBetween(p.sobriety_start_date, todayIn(p.timezone));
-      for (const m of SOBRIETY_MILESTONES) {
-        if (d >= m && d - m <= 3) tick("sobriety_milestone", await sendTemplate(p.id, "sobriety_milestone", { days: m }, { dedupeKey: `${p.sobriety_start_date}:${m}` }));
-      }
-      if (d > 365 && d % 365 <= 3) {
-        const years = Math.floor(d / 365);
-        tick("sobriety_milestone", await sendTemplate(p.id, "sobriety_milestone", { days: years * 365 }, { dedupeKey: `${p.sobriety_start_date}:${years}y` }));
-      }
+    // Sobriety key tags (the same ones as his badge shelf and pop-ups): to him and to his
+    // leaders + the admins, on the day, or within 3 days if a run was missed.
+    const today = todayIn(p.timezone);
+    for (const c of earnedTags(p.sobriety_start_date, today)) {
+      if (daysBetween(c.on, today) > 3) continue;
+      tick("sobriety_milestone", await sendTemplate(p.id, "sobriety_milestone", { label: c.label }, { dedupeKey: `${p.sobriety_start_date}:${c.id}` }));
+      tick("member_milestone", (await notifyLeadersOfMilestone(p, `has ${c.label} sober`, `time:${p.sobriety_start_date}:${c.id}`)) > 0);
     }
 
-    // 90 in 90 complete.
-    const count = ninetyCount((logs ?? []).filter((l) => l.man_id === p.id), ninetyStart(p));
-    if (count >= 90) tick("ninety_complete", await sendTemplate(p.id, "ninety_complete", {}, { dedupeKey: ninetyStart(p) ?? "x" }));
+    // 90 in 90 complete (usually already sent when he logged the 90th meeting).
+    const mine = (logs ?? []).filter((l) => l.man_id === p.id);
+    if (ninetyCount(mine, ninetyStart(p)) >= 90) {
+      tick("ninety_complete", await sendTemplate(p.id, "ninety_complete", {}, { dedupeKey: ninetyStart(p) ?? "x" }));
+      const done = ninetyDoneOn(mine.map((l) => ({ ...l, counts_90: true })), ninetyStart(p));
+      if (done && daysBetween(done, today) <= 30) {
+        tick("member_milestone", (await notifyLeadersOfMilestone(p, "completed his 90 in 90", `ninety:${ninetyStart(p)}`)) > 0);
+      }
+    }
   }
 
   // Match requests open 7+ days → leaders (once per request).

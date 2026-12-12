@@ -29,6 +29,8 @@ export interface Profile {
   service_position: string | null;
   heard_about: string | null;
   email_prefs: Record<string, boolean>;
+  /** Milestone pop-ups he has already seen (0033). */
+  celebrated?: string[] | null;
   last_active_at: string;
   /** Inactivity lock (0028): locked out until a leader unlocks him; "suspended" = 6-month suspension. */
   locked_at?: string | null; lock_reason?: "inactivity" | "suspended" | null;

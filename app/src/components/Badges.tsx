@@ -92,7 +92,7 @@ const TAG: Record<TimeCoin["color"], [string, string, string, string]> = {
 };
 
 /** A sobriety key tag with the FF logo: ring, eyelet, stitched edge, the milestone in gold. */
-function KeyTag({ c }: { c: TimeCoin }) {
+export function KeyTag({ c }: { c: TimeCoin }) {
   const [top, base, edge, text] = TAG[c.color];
   const g = `tag-${c.color}`;
   const words = c.label === "Just For Today" ? ["Just For", "Today"] : [c.short];

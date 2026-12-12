@@ -148,9 +148,14 @@ export const TEMPLATES = {
     body: (v) => `Key 2 #18 is due at 90 days. ${app(`/leader/men/${v.man_id}`)}`,
   },
   sobriety_milestone: {
-    subject: (v) => `${v.days} days, ${v.first}!`,
-    body: (v) => `${v.first}, today is ${v.days} days. Thank God and tell your brothers.`,
+    subject: (v) => `${v.label} sober, ${v.first}!`,
+    body: (v) => `${v.first}, today you have ${v.label} of sobriety. Thank God and tell your brothers.\n\n${app("/app")}`,
     pref: "milestones",
+  },
+  member_milestone: {
+    subject: (v) => `${v.man} ${v.what}`,
+    body: (v) => `${v.man} ${v.what}. Reach out and congratulate him.\n\n${app(`/leader/men/${v.man_id}`)}`,
+    pref: "brothers_milestones",
   },
   ninety_complete: {
     subject: () => "90 in 90 — done",
@@ -199,6 +204,7 @@ export type TemplateName = keyof typeof TEMPLATES;
 export const OPTIONAL_PREFS: Record<string, string> = {
   progress: "Approvals and newly unlocked modules",
   milestones: "Sobriety and 90-in-90 milestones",
+  brothers_milestones: "When a man hits a sobriety or 90-in-90 milestone (leaders and admins)",
   ninety_reminders: "Evening reminder to log your 90 in 90 meeting",
   inactivity: "Inactivity nudges",
   weekly_summary: "Sunday weekly summary",

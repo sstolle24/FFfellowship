@@ -8,6 +8,7 @@ import { dispatchEvents } from "@/lib/events";
 import type { RpcEvent, RpcResult } from "@/lib/types";
 import { getMe } from "@/lib/auth";
 import { ninetyStartProblem } from "@/lib/ninety";
+import { notifyNinetyIfDone } from "@/lib/milestone-notify";
 import { addDays, todayIn, weekStart } from "@/lib/time";
 
 type S = { error?: string; ok?: string } | undefined;
@@ -190,11 +191,20 @@ export async function addMeetingLog(_: S, form: FormData): Promise<S> {
   if (!p.data.meeting_id && !p.data.other_name) return { error: "Pick a Finally Free meeting or name the SA meeting." };
   const me = await getMe();
   if (me && p.data.date > todayIn(me.timezone)) return { error: "That date is in the future — log meetings you've already been to." };
-  return done(await callRpc("log_meeting", {
+  const r = await callRpc("log_meeting", {
     p_date: p.data.date, p_meeting: p.data.meeting_id || null, p_other: p.data.other_name || null,
     p_location: p.data.location || null, p_counts: form.get("counts_90") === "on",
     p_takeaway: p.data.takeaway || null, p_insight: p.data.key_insight || null, p_share: form.get("shared") === "on",
-  }), "Logged.");
+  });
+  if (r.ok && me && form.get("counts_90") === "on") {
+    try { await notifyNinetyIfDone(me); } catch (err) { console.error("ninety notify failed", err); }
+  }
+  return done(r, "Logged.");
+}
+
+/** He closed a milestone pop-up: don't show it again (on any device). */
+export async function markCelebrated(key: string): Promise<void> {
+  await callRpc("mark_celebrated", { p_key: String(key).slice(0, 120) });
 }
 
 /** His own 90-in-90 start date (may be before he joined — up to 90 days back). */

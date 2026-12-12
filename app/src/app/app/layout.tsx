@@ -6,6 +6,10 @@ import { NavLinks } from "@/components/NavLinks";
 import { PathGate } from "@/components/PathGate";
 import { LockedScreen } from "@/components/LockedScreen";
 import { env } from "@/lib/env";
+import { Celebration } from "@/components/Celebration";
+import { dueCelebrations } from "@/lib/celebrations";
+import { ninetyStart } from "@/lib/ninety";
+import { todayIn } from "@/lib/time";
 import { logOut } from "../(public)/auth-actions";
 
 // Signed-in areas: never in search results (robots.txt also keeps crawlers out).
@@ -38,6 +42,21 @@ export default async function MemberLayout({ children }: { children: React.React
     : { data: null };
 
   const active = me.status === "active";
+
+  // Milestone pop-ups (0033): new key tags, 90 in 90, program milestones — once each.
+  let celebrations: ReturnType<typeof dueCelebrations> = [];
+  if (active && !path?.required) {
+    const start = ninetyStart(me);
+    const [{ data: logs }, { data: ms }] = await Promise.all([
+      start ? supabase.from("meeting_logs").select("date, counts_90").eq("man_id", me.id).eq("counts_90", true).gte("date", start)
+        : Promise.resolve({ data: [] }),
+      supabase.from("milestones").select("type, awarded_at").eq("man_id", me.id),
+    ]);
+    celebrations = dueCelebrations({
+      sobrietyStart: me.sobriety_start_date, ninetyStart: start, logs: logs ?? [], milestones: ms ?? [],
+      today: todayIn(me.timezone), seen: me.celebrated ?? [],
+    });
+  }
   const links: [string, string][] = active
     ? [
         ["/app", "Dashboard"], ["/app/program", "My Program"], ["/app/meetings", "Meetings & Links"],
@@ -70,6 +89,7 @@ export default async function MemberLayout({ children }: { children: React.React
         <div className="mx-auto w-full max-w-7xl">{children}</div>
       </main>
     </div>
+    {celebrations.length > 0 && <Celebration items={celebrations} />}
     {path?.required && (
       <PathGate firstName={me.first_name} weekStart={path.week_start!} contacts={weekContacts ?? []}
         signalUrl={env.signalGroupUrl()} logOut={logOut} />
