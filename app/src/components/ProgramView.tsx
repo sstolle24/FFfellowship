@@ -11,12 +11,12 @@ import { KeyMeaning } from "@/components/KeyMeaning";
 import { keyInfoFor } from "@/lib/keys";
 import { WorksheetDownload } from "@/components/WorksheetDownload";
 
-/** Each Key's color from the 3 Keys poster: Key 1 green, Key 2 blue, Key 3 yellow (title color stays readable). */
+/** Each Key's color from the 3 Keys poster: Key 1 green, Key 2 blue, Key 3 gold (title color stays readable). */
 const KEY_COLOR: Partial<Record<string, { bar: string; tint: string; title: string }>> = {
   key_1: { bar: "#2e9d4f", tint: "#e9f7ee", title: "#1d6b37" },
   key_2: { bar: "#1f6fd1", tint: "#e8f1fc", title: "#1a4f96" },
-  key_3_part_1: { bar: "#e5bf12", tint: "#fdf8dc", title: "#6e5600" },
-  key_3_part_2: { bar: "#e5bf12", tint: "#fdf8dc", title: "#6e5600" },
+  key_3_part_1: { bar: "#c9962e", tint: "#fbf3e0", title: "#7a5410" },
+  key_3_part_2: { bar: "#c9962e", tint: "#fbf3e0", title: "#7a5410" },
 };
 
 /** The whole program for one man. `self` shows his own video check-offs; others see read-only status. */
