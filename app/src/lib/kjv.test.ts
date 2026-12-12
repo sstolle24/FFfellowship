@@ -15,5 +15,6 @@ describe("tap-to-read scripture (KJV)", () => {
     expect((splitScripture("Lamentations 3:22–23")[0] as { ref: string }).ref).toBe("Lamentations 3:22-23");
     expect(splitScripture("No verses here. Call 555-1212 at 5:30.")).toEqual(["No verses here. Call 555-1212 at 5:30."]);
     expect(splitScripture("Unknown ref John 3:16 stays plain")).toEqual(["Unknown ref John 3:16 stays plain"]);
+    expect((splitScripture("followed him. — Mt 4:19-20")[1] as { ref: string }).ref).toBe("Matthew 4:19-20");
   });
 });

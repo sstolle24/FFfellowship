@@ -5,6 +5,7 @@
  */
 export const KJV: Record<string, string> = {
   "Matthew 5:44": "But I say unto you, Love your enemies, bless them that curse you, do good to them that hate you, and pray for them which despitefully use you, and persecute you;",
+  "Matthew 4:19-20": "And he saith unto them, Follow me, and I will make you fishers of men. And they straightway left their nets, and followed him.",
   "Matthew 6:33": "But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.",
   "Mark 3:25": "And if a house be divided against itself, that house cannot stand.",
   "Luke 6:28": "Bless them that curse you, and pray for them which despitefully use you.",
@@ -22,7 +23,7 @@ export const KJV: Record<string, string> = {
   "1 John 4:18": "There is no fear in love; but perfect love casteth out fear: because fear hath torment. He that feareth is not made perfect in love.",
 };
 
-const ALIASES: Record<string, string> = { Mathew: "Matthew", Matt: "Matthew", Rom: "Romans", Gal: "Galatians", Prov: "Proverbs" };
+const ALIASES: Record<string, string> = { Mathew: "Matthew", Matt: "Matthew", Mt: "Matthew", Rom: "Romans", Gal: "Galatians", Prov: "Proverbs" };
 const BOOKS = [...new Set(Object.keys(KJV).map((r) => r.replace(/ \d+:.*$/, "")).concat(Object.keys(ALIASES)))]
   .sort((a, b) => b.length - a.length).map((b) => b.replace(/ /g, "\\s"));
 const REF = new RegExp(`\\b((?:${BOOKS.join("|")}))\\.?\\s(\\d+):(\\d+(?:[-–]\\d+)?)`, "g");
