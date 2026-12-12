@@ -164,7 +164,7 @@ export const TEMPLATES = {
   },
   detox21_certified: {
     subject: () => "Detox-21 certified",
-    body: (v) => `${v.first}, all 21 are signed off. Key 3 is open — you have 1 Key left before certification.\n\n${app("/app/program")}`,
+    body: (v) => `${v.first}, Key 2 is certified. Key 3 is open — you have 1 Key left before certification. Keep working any of the 21 still open; they're your foundation.\n\n${app("/app/program")}`,
   },
   keys_complete: {
     subject: () => "All 3 Keys complete",

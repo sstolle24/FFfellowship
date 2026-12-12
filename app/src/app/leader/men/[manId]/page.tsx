@@ -3,7 +3,7 @@ import { StageTag } from "@/components/StageTag";
 import { notFound } from "next/navigation";
 import { requireLeader } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
-import { loadProgram } from "@/lib/program";
+import { KEY3_OPENS_AT, loadProgram } from "@/lib/program";
 import { initialerNames, namesFor } from "@/lib/names";
 import { addDays, dayCount, fmtDate, fmtDateTime, relDays, weekStart } from "@/lib/time";
 import { STAGE_LABEL, type Profile } from "@/lib/types";
@@ -50,7 +50,8 @@ export default async function ManDetail({ params }: { params: Promise<{ manId: s
   const stepTitle = new Map(program.modules.flatMap((m) => m.steps.map((s) => [s.progress?.id, `${s.item_number ? `#${s.item_number} ` : ""}${s.title}`])));
   const timeline = [...(audit ?? []), ...(spAudit.data ?? [])].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40);
   const k2 = program.byKey.key_2;
-  const readyKey2 = !k2.done && k2.steps.every((s) => s.progress?.status === "leader_initialed");
+  // Key 2 can be certified at 17 of the 21 signed off (0034); the rest stay open for him to finish.
+  const readyKey2 = !k2.done && k2.steps.filter((s) => s.progress?.status === "leader_initialed").length >= KEY3_OPENS_AT;
   const k1 = program.byKey.key_1;
   // Same rule as app.has_any_mentor.
   const hasMentor = (rels ?? []).some((r) => r.status === "active" && (r.mentee_id === man.id || (r.type === "ap" && r.mutual && r.mentor_id === man.id)));

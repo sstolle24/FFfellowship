@@ -1,3 +1,4 @@
+import { KEY3_OPENS_AT } from "@/lib/program";
 import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import { requireLeader } from "@/lib/auth";
@@ -57,7 +58,7 @@ export default async function Review() {
 
   const k2Count = new Map<string, number>();
   for (const p of prog ?? []) if (p.status === "leader_initialed" && mod(p.step_id)?.key === "key_2") k2Count.set(p.man_id, (k2Count.get(p.man_id) ?? 0) + 1);
-  const readyKey2 = [...k2Count.entries()].filter(([id, n]) => n === 21 && id !== me.id
+  const readyKey2 = [...k2Count.entries()].filter(([id, n]) => n >= KEY3_OPENS_AT && id !== me.id
     && !(ms ?? []).some((x) => x.man_id === id && x.type === "detox21_certified")).map(([id]) => id);
 
   const certAnother = (ms ?? []).filter((x) => x.type === "fellowship_certified").flatMap((x) =>
@@ -76,7 +77,7 @@ export default async function Review() {
             {readyKey2.map((id) => (
               <Card key={id} className="flex items-center gap-3 p-3">
                 <Link href={`/leader/men/${id}`} className="display min-w-0 flex-1 break-words hover:text-gold">{name(id)}</Link>
-                <Badge tone="ok">21/21 signed off</Badge>
+                <Badge tone="ok">{k2Count.get(id)}/21 signed off</Badge>
                 <ActionButton run={certifyKey2.bind(null, id)} confirm={`Certify ${name(id)} for Detox-21?`}>Certify</ActionButton>
               </Card>
             ))}

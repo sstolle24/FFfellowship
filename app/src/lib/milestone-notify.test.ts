@@ -43,7 +43,7 @@ describe("program milestone emails to leaders and admins", () => {
   it("his primary leader and every admin, with the milestone in words", async () => {
     await notifyProgramMilestone("mike", "detox21_certified");
     expect(sent.map((s) => s.to).sort()).toEqual(["ann", "larry"]);
-    expect(sent[0].vars).toMatchObject({ man: "Mike", man_id: "mike", what: "is Detox-21 certified (all 21 of Key 2 signed off)" });
+    expect(sent[0].vars).toMatchObject({ man: "Mike", man_id: "mike", what: "is Detox-21 certified (Key 2)" });
     expect(sent[0].dedupe).toBe("mike:program:detox21_certified");
   });
 

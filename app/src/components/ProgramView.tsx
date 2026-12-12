@@ -11,6 +11,14 @@ import { KeyMeaning } from "@/components/KeyMeaning";
 import { keyInfoFor } from "@/lib/keys";
 import { WorksheetDownload } from "@/components/WorksheetDownload";
 
+/** Each Key's color from the 3 Keys poster: Key 1 green, Key 2 blue, Key 3 yellow (title color stays readable). */
+const KEY_COLOR: Partial<Record<string, { bar: string; tint: string; title: string }>> = {
+  key_1: { bar: "#2e9d4f", tint: "#e9f7ee", title: "#1d6b37" },
+  key_2: { bar: "#1f6fd1", tint: "#e8f1fc", title: "#1a4f96" },
+  key_3_part_1: { bar: "#e5bf12", tint: "#fdf8dc", title: "#6e5600" },
+  key_3_part_2: { bar: "#e5bf12", tint: "#fdf8dc", title: "#6e5600" },
+};
+
 /** The whole program for one man. `self` shows his own video check-offs; others see read-only status. */
 export function ProgramView({ man, program, names, self, key2Closing }: {
   man: Profile; program: Program; names: Record<string, string>; self: boolean; key2Closing?: string;
@@ -20,10 +28,13 @@ export function ProgramView({ man, program, names, self, key2Closing }: {
     <div className="space-y-8">
       {program.modules.map((m) => {
         const k2done = m.key === "key_2" && m.done;
+        const color = KEY_COLOR[m.key];
         return (
-          <section key={m.id} id={m.key} className="scroll-mt-6">
-            <div className="mb-3 flex flex-wrap items-center gap-3">
-              <h2 className="text-xl text-gold">{m.title}</h2>
+          <section key={m.id} id={m.key} className={`scroll-mt-6 ${color ? "rounded-r-xl border-l-8 py-3 pl-4 pr-2" : ""}`}
+            style={color ? { borderLeftColor: color.bar } : undefined}>
+            <div className={`mb-3 flex flex-wrap items-center gap-3 ${color ? "-ml-4 rounded-r-lg py-2 pl-4 pr-3" : ""}`}
+              style={color ? { background: color.tint } : undefined}>
+              <h2 className={`text-xl ${color ? "" : "text-gold"}`} style={color ? { color: color.title } : undefined}>{m.title}</h2>
               {m.done ? <Badge tone="ok">Complete</Badge> : m.unlocked ? <Badge tone="gold">Open</Badge> : <Badge>Locked</Badge>}
             </div>
             {keyInfoFor(m.key) && <KeyMeaning info={keyInfoFor(m.key)!} />}
@@ -42,15 +53,15 @@ export function ProgramView({ man, program, names, self, key2Closing }: {
                 {m.key === "key_2" && !m.done && (
                   <div role="note" className="rounded-xl border border-amber-500/70 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
                     <span aria-hidden="true" className="mr-1">⚠</span><strong>Heads up:</strong> Key 3 opens once {KEY3_OPENS_AT} of {self ? "your" : "his"} 21 are signed off (about 80%).
-                    Opening Key 3 early does <strong>not</strong> mean {self ? "you're" : "he's"} certified. Every one of the 21 still has to be completed and
-                    signed off, and Key 2 certified, before the certification packet opens. Finish as many of the 21 as {self ? "you" : "he"} can before
+                    Opening Key 3 early does <strong>not</strong> mean {self ? "you're" : "he's"} certified. Key 2 still has to be certified by a leader
+                    ({KEY3_OPENS_AT} of the 21 signed off) before the certification packet opens. Finish as many of the 21 as {self ? "you" : "he"} can before
                     moving on — they&apos;re the foundation of {self ? "your" : "his"} program.
                   </div>
                 )}
                 {m.key === "key_3_part_1" && !program.byKey.key_2.done && (
                   <div role="note" className="rounded-xl border border-amber-500/70 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
                     <span aria-hidden="true" className="mr-1">⚠</span><strong>Key 2 isn&apos;t finished yet</strong> — {program.byKey.key_2.steps.filter((s) => s.progress?.status === "leader_initialed").length} of 21 signed off.
-                    Keep working the 21 alongside Key 3. Certification waits for all 21 to be signed off and Key 2 certified.
+                    Keep working the 21 alongside Key 3. Certification waits for a leader to certify Key 2 ({KEY3_OPENS_AT} of the 21 signed off).
                   </div>
                 )}
 

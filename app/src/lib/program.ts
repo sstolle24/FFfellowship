@@ -154,7 +154,7 @@ export async function loadProgram(db: SupabaseClient, manId: string, opts: { lin
     if (!m.unlocked) {
       m.lockNote = (m.key === "key_3_part_1" || m.key === "key_3_part_2") && !key3Open
         ? `Get ${KEY3_OPENS_AT} of the 21 Key 2 items signed off first (${k2Done} signed off so far).`
-        : m.key === "certification" && !k2?.done ? "Finish Key 2 (all 21 signed off and certified) and Key 3 first."
+        : m.key === "certification" && !k2?.done ? `Finish Key 2 (${KEY3_OPENS_AT} of the 21 signed off and certified) and Key 3 first.`
         : `Finish ${PREV_KEY[m.key] ?? "the previous key"} first.`;
       for (const s of m.steps) s.lockNote = m.lockNote;
       for (const v of m.videos) v.lockNote = m.lockNote;

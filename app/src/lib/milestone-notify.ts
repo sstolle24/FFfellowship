@@ -31,7 +31,7 @@ export async function notifyLeadersOfMilestone(man: Man, what: string, dedupe: s
 
 /** What the leader email says for each program milestone ("Mike is Detox-21 certified"). */
 export const PROGRAM_MILESTONE_WORDS: Record<string, string> = {
-  detox21_certified: "is Detox-21 certified (all 21 of Key 2 signed off)",
+  detox21_certified: "is Detox-21 certified (Key 2)",
   keys_complete: "completed all 3 Keys",
   fellowship_certified: "is Fellowship certified",
   certified_another: "sponsored a man to certification",

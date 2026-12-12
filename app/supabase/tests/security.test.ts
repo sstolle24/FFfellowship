@@ -1546,3 +1546,20 @@ describe("milestone pop-ups are remembered once seen (0033)", () => {
     await expect(rpc(man, "mark_celebrated", "  ")).rejects.toThrow(/Nothing to mark/);
   });
 });
+
+describe("Key 2 can be certified at 17 of the 21 signed off (0034)", () => {
+  it("refuses at 16, certifies at 17, and the rest stay open", async () => {
+    const man = await newUser("Hal");
+    await rpc(ADMIN, "admin_unlock_key2", (await rpc(LEADER, "approve_member", man, LEADER), man));
+    const signOff = (upTo: number) => admin(`update step_progress sp set status = 'leader_initialed'
+        from program_steps ps join program_modules pm on pm.id = ps.module_id and pm.key = 'key_2'
+       where sp.step_id = ps.id and sp.man_id = $1 and ps.item_number <= $2`, [man, upTo]);
+    await signOff(16);
+    await expect(rpc(LEADER, "leader_certify_key2", man)).rejects.toThrow("Only 16 of the 21 are signed off; 17 are needed to certify Key 2.");
+    await signOff(17);
+    const r = await rpc(LEADER, "leader_certify_key2", man);
+    expect(r.events.some((e: { milestone?: string }) => e.milestone === "detox21_certified")).toBe(true);
+    expect(await admin(`select app.module_done($1, 'key_2') as done`, [man])).toEqual([{ done: true }]);
+    expect((await sp(man, "key_2", 21)).status).not.toBe("leader_initialed"); // still his to finish
+  });
+});
